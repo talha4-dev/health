@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Health & Strength Guide</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --primary: #007bff;
+            --primary-light: #e6f0ff;
+            --accent: #10b981;
+            --text: #1c1e21;
+            --text-muted: #65676b;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 0;
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-family: 'Outfit', sans-serif;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .symptom-tag {
+            display: inline-block;
+            background: #fff0f0;
+            color: #dc3545;
+            padding: 0.2rem 0.6rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .reason {
+            background: var(--primary-light);
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        .reason strong {
+            color: var(--primary);
+        }
+
+        .exercise-step {
+            border-left: 3px solid var(--accent);
+            padding-left: 1rem;
+            margin: 1rem 0;
+        }
+
+        img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 1rem 0;
+            background: #eee;
+            display: block;
+        }
+
+        .image-caption {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .menu-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .menu-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .menu-table td:first-child {
+            font-weight: 600;
+            color: var(--primary);
+            width: 30%;
+        }
+
+        .troubleshooting {
+            background: #343a40;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            font-size: 0.9rem;
+        }
+
+        .troubleshooting h3 {
+            color: #ffc107;
+            margin-bottom: 0.5rem;
+        }
+
+        .troubleshooting ol {
+            margin-left: 1.2rem;
+        }
+
+        .troubleshooting li {
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Recovery & Strength Guide</h1>
+            <p>Nankana Sahib | Personal Edition</p>
+        </header>
+
+        <!-- Section 1: Anatomy & Control -->
+        <div class="card">
+            <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 7v5l3 3"/></svg> The Control Center</h2>
+            <p class="symptom-tag">Symptom: 1-Minute Climax / Leaking Water</p>
+            <div class="reason">
+                <strong>Reason:</strong> Your "Valve" (Sphincter) is weak or being squeezed too hard by stomach pressure. Adrenaline from porn makes it harder to control.
+            </div>
+            
+            <img src="first.jpg" alt="Anatomy 1">
+            <p class="image-caption">Location of the internal muscles</p>
+            
+            <img src="second.jpg" alt="Anatomy 2">
+            <p class="image-caption">The "Valve" that controls the flow</p>
+            
+            <img src="target.jpg" alt="Target Circle">
+            <p class="image-caption">The exact point of control</p>
+
+            <h3>The Exercise: Kegel "Lift"</h3>
+            <div class="exercise-step">
+                <strong>Pinching:</strong> Imagine lifting a marble with the muscles between your testicles and anus. Pull UP and IN.
+            </div>
+            
+            <img src="bottom.jpg" alt="Perineum View">
+            <p class="image-caption">The "Diamond" zone where you should feel the lift</p>
+        </div>
+
+        <!-- Section 2: Face & Thirst -->
+        <div class="card">
+            <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg> Skin & Hydration</h2>
+            <p class="symptom-tag">Symptom: Dark Face / Dry Neck / Deep Thirst</p>
+            <div class="reason">
+                <strong>Reason:</strong> Loss of Zinc, Magnesium, and Vitamin C during climax. High cortisol (stress) pulls moisture away from your skin to your organs.
+            </div>
+
+            <img src="upper_body.png" alt="Upper Body Stretch">
+            <p class="image-caption">1. The Upper Body Reach (Fixes Dark Face)</p>
+
+            <div class="exercise-step">
+                <strong>Solution:</strong> Kala Namak (Black Salt) + Lemon water. Drink this twice daily. Use Almond Oil on your face before bed.
+            </div>
+
+            <h3>Recovery Menu</h3>
+            <table class="menu-table">
+                <tr><td>Morning</td><td>5 Soaked Almonds + 1 Amla</td></tr>
+                <tr><td>Afternoon</td><td>Dahi with Isabgol</td></tr>
+                <tr><td>Night</td><td>Kala Namak + Nimbu Paani</td></tr>
+            </table>
+        </div>
+
+        <!-- Section 3: Body Shape & Stomach -->
+        <div class="card">
+            <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.42 4.58a5 5 0 0 0-7.07 0l-1.35 1.35-1.35-1.35a5 5 0 0 0-7.07 7.07l1.35 1.35 7.07 7.07 7.07-7.07 1.35-1.35a5 5 0 0 0 0-7.07z"/></svg> Stomach & Hips</h2>
+            <p class="symptom-tag">Symptom: Fat on Stomach, Butt, and "Putt"</p>
+            <div class="reason">
+                <strong>Reason:</strong> Stress hormones tell your body to store "Emergency Fat" in your midsection and seat when you finish too often (2+ times a week).
+            </div>
+
+            <img src="leg_position.png" alt="Leg Position">
+            <p class="image-caption">2. The Leg Position (Tightens Butt & Putt)</p>
+
+            <h3>The Exercises</h3>
+            <div class="exercise-step">
+                <strong>1. 20-Min Run:</strong> Do this at 6:30 AM to burn cortisol and brighten your face.
+            </div>
+            <div class="exercise-step">
+                <strong>2. Stomach Vacuum:</strong> Exhale all air and pull your belly ENTIRELY in.
+            </div>
+
+            <img src="stomach_vacuum1.png" alt="Vacuum 1">
+            <img src="stomach_vacuum2.png" alt="Vacuum 2">
+            <p class="image-caption">3. The Stomach Vacuum (Flattening Move)</p>
+        </div>
+
+        <!-- Section 4: Troubleshooting -->
+        <div class="troubleshooting">
+            <h3>&#9888; If Pictures are Missing on Oppo A16:</h3>
+            <ol>
+                <li><strong>Chrome Browser:</strong> Copy the folder to your phone's storage. Open Chrome and type: <code>file:///sdcard/</code> in the address bar to find the file.</li>
+                <li><strong>Correct Names:</strong> Ensure the images are named exactly <code>leg_position.png</code>, <code>upper_body.png</code>, etc., and are in the SAME folder as <code>summary.html</code>.</li>
+                <li><strong>Refresh:</strong> Sometimes images takes a few seconds to load. Wait for 5 seconds after opening.</li>
+                <li><strong>Folder Space:</strong> If the folder name has spaces, try renaming it to <code>HealthGuide</code> (no spaces).</li>
+            </ol>
+        </div>
+
+        <footer>
+            <p>Stay Strong. Follow the Once-a-Week Rule.</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with Gemini</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700&display=swap');
+
+        :root {
+            --bg-color: #f0f2f5;
+            --chat-bg: #ffffff;
+            --user-msg-bg: #007bff;
+            --ai-msg-bg: #f0f2f5;
+            --text-primary: #1c1e21;
+            --text-secondary: #65676b;
+            --user-text: #ffffff;
+            --accent: #007bff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .chat-wrapper {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: var(--chat-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .header-info h1 {
+            font-size: 1.1rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-info p {
+            font-size: 0.8rem;
+            color: #10b981;
+            font-weight: 500;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: #f8fafc;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 1rem 1.25rem;
+            border-radius: 1.5rem;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--user-msg-bg);
+            color: var(--user-text);
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background-color: #ffffff;
+            color: var(--text-primary);
+            border-bottom-left-radius: 0.25rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .message h2, .message h3 {
+            margin: 1rem 0 0.5rem 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .message ul, .message ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .message li {
+            margin-bottom: 0.5rem;
+        }
+
+        .message img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chat-input-area {
+            padding: 1rem 1.5rem;
+            background: #ffffff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 2rem;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--accent);
+        }
+
+        .send-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .send-btn:hover {
+            opacity: 0.9;
+        }
+
+        ::selection {
+            background: rgba(0, 123, 255, 0.2);
+            color: var(--accent);
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
+</head>
+<body>
+    <div class="chat-wrapper">
+        <header class="chat-header">
+            <div class="avatar">G</div>
+            <div class="header-info">
+                <h1>Gemini</h1>
+                <p>Always active <span style="margin-left: 10px; color: #e5e7eb;">|</span> <a href="summary.html" style="color: var(--accent); text-decoration: none; font-size: 0.8rem; margin-left: 10px; font-weight: 600;">View Quick Summary</a></p>
+            </div>
+        </header>
+
+        <main class="chat-container">
+            <div class="message user">
+                when i masterbating three or four times in one week, mine tongue and neck became thirsty. even when i drink lot of water. i still feels thirsty. i became more thirsty if i try to masterbate more times, i became more thirsty
+            </div>
+
+            <div class="message ai">
+                <p>It is common to feel physically drained or dehydrated after intense physical activity, but feeling an unquenchable thirst despite drinking plenty of water is something that warrants a closer look.</p>
+                <p>While the physical exertion of masturbation can cause some fluid loss through sweat and semen, it generally shouldn't cause a persistent, "unquenchable" thirst in the tongue and neck. When drinking water doesn't seem to help, it often suggests that the issue isn't just about a lack of water, but perhaps how your body is processing it or an underlying systemic response.</p>
+                
+                <h3>Potential Factors to Consider</h3>
+                <ul>
+                    <li><strong>Electrolyte Imbalance:</strong> If you are drinking a large amount of plain water, you might be flushing out essential salts like sodium, potassium, and magnesium. Without these electrolytes, your cells can't actually "hold onto" the hydration, which leaves you feeling thirsty even if your stomach is full of water.</li>
+                    <li><strong>Dry Mouth (Xerostomia):</strong> Sometimes the sensation of "thirst" in the tongue and neck is actually dry mouth caused by mouth-breathing during physical exertion or a spike in adrenaline and cortisol, which can temporarily reduce saliva production.</li>
+                    <li><strong>Blood Sugar Levels:</strong> Excessive thirst (polydipsia) is a classic signal the body sends when blood sugar levels are high. Physical activity or stress can sometimes trigger fluctuations that make this more noticeable.</li>
+                </ul>
+
+                <h3>Suggested Next Steps</h3>
+                <ul>
+                    <li><strong>Try an Electrolyte Drink:</strong> Instead of plain water, try a drink with added electrolytes or a pinch of sea salt and lemon in your water to see if that satisfies the thirst more effectively.</li>
+                    <li><strong>Monitor Your Habits:</strong> Take note if you are holding your breath or breathing heavily through your mouth during the activity, as this can dry out the tissues in your throat and tongue very quickly.</li>
+                    <li><strong>Consult a Professional:</strong> Since this is a recurring issue that doesn't resolve with hydration, it is a good idea to speak with a doctor. They can run simple blood tests to check your glucose levels and kidney function to ensure there isn't an underlying medical reason for the persistent thirst.</li>
+                </ul>
+                <p>Would you like me to help you find a way to track these symptoms or suggest some hydrating foods that might help better than water alone?</p>
+            </div>
+
+            <div class="message user">
+                tells me electrolyte drink that i can found in the nankana sahib
+            </div>
+
+            <div class="message ai">
+                <p>In Nankana Sahib, you can find several effective electrolyte options at local pharmacies (medical stores) and general grocery shops.</p>
+                
+                <h3>1. Medical Store Options (Pharmacies)</h3>
+                <p>The most effective and scientifically balanced options for rehydration are found in pharmacies. They are usually very affordable.</p>
+                <ul>
+                    <li><strong>Peditral (Liquid or Sachet):</strong> This is a very common brand of ORS (Oral Rehydration Salts). It comes in flavors like Orange and Banana, making it easier to drink than plain salt water.</li>
+                    <li><strong>ORS Sachets:</strong> You can ask for any standard "ORS" sachet (like Low Osmolar ORS). You simply mix one sachet into a specific amount of clean water (usually 1 liter or 250ml, depending on the packet instructions).</li>
+                    <li><strong>Glaxose-D:</strong> This is a glucose powder often found in both pharmacies and grocery stores. While it's mostly for energy, it helps with quick absorption when you're feeling drained.</li>
+                </ul>
+
+                <h3>2. Grocery & General Store Options</h3>
+                <ul>
+                    <li><strong>Gatorade:</strong> Look for "Blue Bolt" or "Lemon-Lime" flavors. It contains electrolytes specifically for recovery after physical exertion.</li>
+                    <li><strong>Energile:</strong> A powdered drink mix that you can stir into water. It’s widely available in small sachets or boxes and is designed for hydration.</li>
+                    <li><strong>Revive:</strong> A popular and very affordable hydration drink often sold in 300ml or 500ml bottles in Punjab.</li>
+                </ul>
+
+                <h3>3. Natural/Home Option</h3>
+                <ul>
+                    <li><strong>Namkeen Lassi:</strong> A glass of yogurt-based lassi with a generous pinch of salt (and no sugar) is excellent for replacing lost salts.</li>
+                    <li><strong>Lemon Water (Shanjabeel):</strong> Mix water, fresh lemon, a pinch of salt, and a very small amount of sugar. The salt is the most important part for your thirst.</li>
+                </ul>
+                <p><em>Tip: When you drink these, sip them slowly rather than gulping them down all at once. This gives your body more time to absorb the minerals.</em></p>
+                <p>Would you like me to explain how to properly mix an ORS sachet to make sure it works best for your thirst?</p>
+            </div>
+
+            <div class="message user">
+                can i eat salt by mixing it to my meat or vegetables
+            </div>
+
+            <div class="message ai">
+                <p>Yes, you can absolutely add salt to your meat and vegetables, and in your case, it might actually be more effective than drinking plain water.</p>
+                <p>When you eat salt with your meals, it helps your body retain the water you drink later. If you only drink plain water without enough salt (electrolytes) in your system, your kidneys will simply filter the water out as urine, leaving your mouth and throat feeling dry and thirsty again very quickly.</p>
+                
+                <h3>How to use salt effectively for your thirst:</h3>
+                <ul>
+                    <li><strong>During Meals:</strong> Adding a bit of extra salt to your cooked meat or vegetables is a great way to replenish what your body is losing. Since you are in Nankana Sahib, using a bit of Kala Namak (Black Salt) or standard table salt on your food can help significantly.</li>
+                    <li><strong>The "Salt-Water" Balance:</strong> For the salt to help with your thirst, you must eat it with or before drinking water. The salt acts like a sponge that holds the water in your cells.</li>
+                    <li><strong>Don't Overdo It:</strong> You don't need a huge amount. Just seasoning your food so it tastes savory is usually enough. If you eat too much salt without enough water, it could actually make the thirst worse.</li>
+                </ul>
+
+                <h3>A Better Way to Eat It</h3>
+                <ul>
+                    <li><strong>Lemon and Salt:</strong> Squeeze fresh lemon and sprinkle salt over your cooked meat. This gives you both Vitamin C and sodium, which are great for recovery.</li>
+                    <li><strong>Yogurt (Dahi):</strong> Eating a bowl of salted yogurt with your meal is one of the best ways to hydrate because it contains potassium and calcium along with sodium.</li>
+                </ul>
+                <p><strong>Important Note:</strong> If you find that adding salt to your food and drinking electrolytes still doesn't stop that "unquenchable" thirst in your tongue and neck, it is very important to visit a clinic in Nankana Sahib for a blood sugar (glucose) test. Persistent thirst that doesn't go away with salt or water can sometimes be an early sign of diabetes.</p>
+                <p>Would you like me to help you figure out how much salt is safe to add to your daily diet?</p>
+            </div>
+
+            <div class="message user">
+                what's the better kala namak or white salt
+            </div>
+
+            <div class="message ai">
+                <p>In the context of your persistent thirst, Kala Namak (Black Salt) is generally considered the better choice, but both serve a purpose.</p>
+                <p>Since you are in Nankana Sahib, you have easy access to high-quality Kala Namak, which is widely used in Punjabi households for its digestive and cooling properties.</p>
+                
+                <h3>Why Kala Namak is often "Better"</h3>
+                <ul>
+                    <li><strong>Mineral Content:</strong> Unlike highly processed white salt, Kala Namak contains small amounts of potassium, magnesium, and iron. These are the exact electrolytes your body needs to "catch" the water you drink and stop the thirsty feeling in your tongue and neck.</li>
+                    <li><strong>Lower Sodium:</strong> It usually has slightly less sodium than refined white salt, which can be better if you are trying to balance your hydration without feeling bloated.</li>
+                    <li><strong>Cooling Effect:</strong> In traditional Unani and Ayurvedic practice (common in your region), Kala Namak is considered "cooling" for the stomach, which might help if your thirst feels like a "heat" or dryness in your throat.</li>
+                </ul>
+
+                <h3>When White Salt is better</h3>
+                <ul>
+                    <li><strong>Iodine:</strong> White salt is usually iodized, which is essential for your thyroid gland. If you only ever eat Kala Namak, you might miss out on iodine.</li>
+                    <li><strong>Standard Rehydration:</strong> For a true medical emergency (like severe dehydration), standard white salt is used in ORS formulas because its sodium content is precise and reliable.</li>
+                </ul>
+
+                <h3>The Best Strategy for Your Thirst</h3>
+                <ul>
+                    <li><strong>On Your Food:</strong> Use Kala Namak on your sliced cucumbers, tomatoes, or meat dishes. It helps with the absorption of nutrients and satisfies the "salt hunger" that causes thirst.</li>
+                    <li><strong>In Your Water:</strong> Add a tiny pinch of White Salt and a squeeze of lemon to your water bottle. The white salt provides the sodium punch needed to keep the water in your blood vessels.</li>
+                    <li><strong>The "Lassi" Trick:</strong> If you make a glass of salty lassi, use a mix of both. The white salt provides the hydration boost, and the Kala Namak helps your stomach process the meal.</li>
+                </ul>
+                <p><strong>A Quick Warning:</strong> While Kala Namak is great, it has a strong "sulfur" (egg-like) smell. If the smell bothers you when you are already feeling nauseous or overly thirsty, stick to white salt until you feel better.</p>
+                <p>Would you like me to give you a simple recipe for a "Nankana-style" hydration drink using these salts?</p>
+            </div>
+
+            <div class="message user">
+                beside eating salt, what's other solutions
+            </div>
+
+            <div class="message ai">
+                <p>If the thirst persists even after you drink water and add salt to your diet, we need to look at fluid retention and nervous system recovery. When you feel that "dryness" in the tongue and neck, your body is likely struggling to keep water inside its cells.</p>
+                
+                <h3>1. Focus on Potassium-Rich Foods</h3>
+                <p>Salt (sodium) helps hold water outside the cells, but potassium pulls water inside the cells. If you have too much salt and not enough potassium, you will still feel thirsty.</p>
+                <ul>
+                    <li><strong>Bananas:</strong> These are the best quick fix for the "thirsty tongue" sensation.</li>
+                    <li><strong>Potatoes:</strong> Boiled or mashed potatoes are excellent for recovery.</li>
+                    <li><strong>Dates (Khajoor):</strong> Very common in your area and packed with minerals that stop deep thirst.</li>
+                </ul>
+
+                <h3>2. Hydrate with "Structured" Fluids</h3>
+                <p>Plain water can sometimes pass through your body too quickly. "Structured" fluids stay in your system longer:</p>
+                <ul>
+                    <li><strong>Milk:</strong> Surprisingly, studies show milk is actually more hydrating than water because it contains protein, fat, and lactose which slow down how fast the fluid leaves the stomach.</li>
+                    <li><strong>Coconut Water:</strong> If available, this is nature's perfect electrolyte drink.</li>
+                    <li><strong>Yogurt (Dahi):</strong> Eating a bowl of dahi with your meal provides a thick layer of hydration that protects the throat and tongue from drying out.</li>
+                </ul>
+
+                <h3>3. Change Your Breathing Pattern</h3>
+                <ul>
+                    <li><strong>The Problem:</strong> Mouth-breathing dries out the saliva in your throat and tongue instantly, creating a "false thirst" that water can't fix.</li>
+                    <li><strong>The Fix:</strong> Consciously practice nasal breathing (in through the nose, out through the nose) during and after the activity. This keeps the mucous membranes in your throat moist.</li>
+                </ul>
+
+                <h3>4. Cooling the "Core" Temperature</h3>
+                <ul>
+                    <li><strong>Cold Water on Wrists:</strong> Splash cold water on your wrists and the back of your neck. This cools the blood flowing to your brain and can reduce the signal of thirst.</li>
+                    <li><strong>Suck on Ice:</strong> Instead of gulping water, let a small piece of ice melt on your tongue. This stimulates saliva production better than drinking a whole glass of water.</li>
+                </ul>
+
+                <h3>5. Herbal Remedies (Common in Punjab)</h3>
+                <ul>
+                    <li><strong>Tukh Malanga (Basil Seeds):</strong> Soak a spoonful in water and drink it. These seeds hold a massive amount of water and release it slowly into your body, keeping you hydrated for hours.</li>
+                    <li><strong>Fennel (Saunf):</strong> Chewing on a bit of fennel after your meal can help stimulate saliva and cool the "heat" in the throat.</li>
+                </ul>
+
+                <p><strong>When to See a Doctor in Nankana Sahib:</strong> If you try these for 3 or 4 days and you still feel thirsty every single time, check your Blood Sugar and Vitamin D/B12 levels.</p>
+                <p>Would you like me to help you create a simple daily "hydration schedule" to follow for a few days to see if it fixes the problem?</p>
+            </div>
+
+            <div class="message user">
+                when i drink milk, it feels different than drinking water
+            </div>
+
+            <div class="message ai">
+                <p>That is because your body actually treats milk more like food than a simple drink. While water passes through your system relatively quickly, milk has a unique "timed-release" effect on hydration.</p>
+                <p>It's more hydrating than plain water over a long period. Here is why it feels so different to you:</p>
+                <ul>
+                    <li><strong>The "Sponge" Effect (Nutrients):</strong> Milk contains protein, fat, and lactose. These nutrients slow down how fast liquid leaves your stomach.</li>
+                    <li><strong>Built-in Electrolytes:</strong> Milk is naturally packed with Sodium, Potassium, and Calcium. Your body absorbs them much more efficiently than if you just added salt to water.</li>
+                    <li><strong>Coating the "Dry" Sensation:</strong> Milk proteins and fats create a protective film over the mucous membranes in your throat and tongue.</li>
+                </ul>
+                <p><strong>How to use Milk for your Thirst:</strong> Try cold milk, add a pinch of turmeric (Haldi), and avoid high sugar. If it makes you congested, stick to Lassi or diluted milk.</p>
+                <p>Would you like me to suggest a "Recovery Shake" recipe using local ingredients from Nankana Sahib that could fix your thirst even faster?</p>
+            </div>
+
+            <div class="message user">
+                i don't want this condition to happens when i cum 3 or 4 times in one week
+            </div>
+
+            <div class="message ai">
+                <p>To prevent this, you need to focus on Pre-hydration and Nerve Recovery rather than just drinking water after the fact.</p>
+                <ul>
+                    <li><strong>The "Pre-Fill" Strategy:</strong> Drink water with Kala Namak in the morning and eat a potassium-rich snack (banana/dates) 1–2 hours before activity.</li>
+                    <li><strong>The "3-to-1" Rule:</strong> For every time you climax, drink one full glass of milk or ORS/Lassi within the next hour.</li>
+                    <li><strong>Recovery Shake:</strong> Use 1 glass cold milk, 2-3 dates, a pinch of Kala Namak, and 1 tsp Tukh Malanga.</li>
+                    <li><strong>Physical Technique:</strong> Relax your jaw and focus on nasal breathing to avoid drying out your throat.</li>
+                </ul>
+                <p>Would you like me to help you draft a simple 3-day meal and hydration plan to see if we can stop this thirst before it starts next week?</p>
+            </div>
+
+            <div class="message user">
+                i want to last longer during cuming. how?
+            </div>
+
+            <div class="message ai">
+                <p>Improving your stamina and lasting longer is often more about muscle control and mental pacing than anything else.</p>
+                <ol>
+                    <li><strong>The "Squeeze" Technique:</strong> Stop stimulation near climax and firmly squeeze the head of the penis for 10–15 seconds.</li>
+                    <li><strong>The "Stop-Start" Method:</strong> Pause stimulation when arousal reaches 8/10 until it drops back to 3/4. Repeat 3 times.</li>
+                    <li><strong>Kegel Exercises:</strong> Strengthen the Pubococcygeus (PC) muscle to gain physical control over climax.</li>
+                    <li><strong>Belly Breathing:</strong> Slow, deep breaths through the nose keep your nervous system calm.</li>
+                    <li><strong>Vary Pressure:</strong> Use a lighter grip or a lubricant like coconut oil to reduce sharp intensity.</li>
+                </ol>
+                <p>Would you like me to explain how to do the Kegel exercises more specifically, or would you like a "pacing" guide for your next session?</p>
+            </div>
+
+            <div class="message user">
+                i cum in 1 or 2 mins just by watching porn and slightly touch there
+            </div>
+
+            <div class="message ai">
+                <p>This is extremely common when high-intensity visual input (porn) is combined with physical touch. Here is how to retrain that process:</p>
+                <ul>
+                    <li><strong>The "No-Porn" Reset:</strong> Try masturbating without visual aids to better monitor your own excitement level.</li>
+                    <li><strong>The "3-Stage" Touch Rule:</strong> Spend time with no touch, then light peripheral touch, then gradual stimulation with stops.</li>
+                    <li><strong>Deep Nasal Breathing:</strong> This is your "brake pedal" for climax. If you start panting, stop touching and breathe.</li>
+                    <li><strong>Use Lubricant:</strong> Smooth glide is less intense than sharp friction, helping you stay in the zone longer.</li>
+                    <li><strong>Relax Pelvic Muscles:</strong> Intentionally push down or relax your pelvic floor to prevent the "pumping" action.</li>
+                </ul>
+                <p>Would you like me to give you a specific "10-minute training schedule" to help you move from 2 minutes to 10 minutes over the next two weeks?</p>
+            </div>
+
+            <div class="message user">
+                ok, right now i can only practice this training one time in one week? right!
+            </div>
+
+            <div class="message ai">
+                <p>Yes, practicing once per week is a smart way to start. It gives your body a full 7 days to recover and stay mineralized.</p>
+                <h3>10-Minute Weekly Training Schedule</h3>
+                <ol>
+                    <li><strong>Phase 1: The Cool Down (0–3 mins):</strong> No porn, nasal breathing, very light peripheral touch.</li>
+                    <li><strong>Phase 2: The Stop-Start Cycles (3–8 mins):</strong> Build to 7/10 excitement, then stop entirely for 3 deep breaths. Repeat 3 times.</li>
+                    <li><strong>Phase 3: The Relaxed Finish (8–10 mins):</strong> Finish while keeping your jaw, shoulders, and pelvic muscles relaxed.</li>
+                </ol>
+                <p><strong>Post-Training:</strong> Drink your milk/lassi with Kala Namak and rest for 5 minutes.</p>
+            </div>
+
+            <div class="message user">
+                even when i am not watching porn, just by thought, the little white water continuosly comes out
+            </div>
+
+            <div class="message ai">
+                <p>This "little white water" is very likely pre-ejaculate (pre-cum). It's normal, especially when your body stays in a state of arousal for longer periods during your training.</p>
+                <ul>
+                    <li><strong>What is it?</strong> It cleans the pipes and prepares them for climax. Longer arousal means more fluid production.</li>
+                    <li><strong>Why now?</strong> Your body is relaxing into arousal rather than rushing through it in 1 minute.</li>
+                    <li><strong>How to stop leaking?</strong> Practice Kegel squeezes to "seal" the glands and gain control.</li>
+                </ul>
+                <p>If it's clear/sticky, it's 100% normal. If it's cloudy without arousal or burns, see a doctor in Nankana Sahib.</p>
+            </div>
+
+            <div class="message user">
+                yes, it leak without touching, what's that kegal squeezes?
+            </div>
+
+            <div class="message ai">
+                <p>Kegels are the secret to controlling that leak. Think of your pelvic floor like a hammock—when it's strong, you can "close the valve."</p>
+                <h3>How to Find the Muscle</h3>
+                <p>The "Stop-the-Pee" trick: Next time you're urinating, try to stop the flow suddenly. That "pinch" is your PC muscle.</p>
+                <h3>The "Nankana" Routine (3 Times a Week)</h3>
+                <ul>
+                    <li><strong>Slow Squeeze:</strong> Tighten for 3s, relax for 3s. Repeat 10x.</li>
+                    <li><strong>Quick Flicks:</strong> Squeeze and release as fast as possible 10x.</li>
+                    <li><strong>Deep Relax:</strong> Breathe out and imagine the muscle dropping.</li>
+                </ul>
+            </div>
+
+            <div class="message user">
+                i still don't understand the muscle for pinch
+            </div>
+
+            <div class="message ai">
+                <p>Since you are in Punjab, let me use a simple everyday feeling: The "Stop-the-Gas" way.</p>
+                <p>Imagine you're in a crowded place in Nankana Sahib and must stop a fart. That "lift and squeeze" around your anus is the same group of muscles.</p>
+                <p><strong>The Practice:</strong> Imagine lifting a marble with those muscles. Pull "up and in" for 3s, then release fully. Do this when you feel the leak starting to "pinch it shut."</p>
+            </div>
+
+            <div class="message user">
+                i still can't find the muscle. can you show me by picture or some video link
+            </div>
+
+            <div class="message ai">
+                <p>Visualize a "muscle hammock" stretching from your front pubic bone to your back tailbone. You can search YouTube for <em>"Male Pelvic Floor Muscles Animation"</em> to see it in 3D.</p>
+                <p><strong>The "Deep Sitting" Trick:</strong> Sit on a hard chair, lean forward, and try to lift the skin touching the chair inward without moving your legs. That's it!</p>
+            </div>
+
+            <div class="message user">
+                give me prompt to make picture to show the location
+            </div>
+
+            <div class="message ai">
+                <p>I will generate an image showing the "muscle hammock" highlighted in blue, with a "pinch point" zoomed in to show where it controls the flow.</p>
+                <img src="first.jpg" alt="Anatomical diagram of pelvic floor">
+            </div>
+
+            <div class="message user">
+                which tells best
+            </div>
+
+            <div class="message ai">
+                <p>The internal view is much better because it shows the "valve" (The External Urethral Sphincter). When you squeeze that blue tube shut, you stop the leakage and control ejaculation.</p>
+                <img src="second.jpg" alt="Internal view of pelvic muscles">
+            </div>
+
+            <div class="message user">
+                how i can squeeze it. it is inside. i don't think by simply squeeze will not the pre-cum
+            </div>
+
+            <div class="message ai">
+                <p>You are right—it's an <strong>Upward Pull</strong>, not a side squeeze. Imagine a hook behind your testicles pulling upward toward your belly button. This "pre-emptive squeeze" must happen BEFORE the leak starts.</p>
+                <p><strong>The "Tight Pants" Test:</strong> Sucking in your pelvic floor to avoid catching skin in a zipper—that's the movement!</p>
+            </div>
+
+            <div class="message user">
+                should i lay down like this.
+            </div>
+
+            <div class="message ai">
+                <p>Yes, laying down like that is the perfect position. It takes the weight off the muscle so you can feel the "lift" more easily. Keep one hand on your stomach—it should stay soft while the internal muscle pulls up.</p>
+            </div>
+
+            <div class="message user">
+                do i have to try lifting my penis
+            </div>
+
+            <div class="message ai">
+                <p>Not exactly. Don't try to lift the outside. Instead, look for an <strong>internal pull</strong>. When you do it right, your penis might "twitch" or pull inward on its own.</p>
+                <p>This is the "Invisible" Test: Squeeze so gently that no one can see it from the outside, but you feel the tug inside. This will stop the "desert thirst" by keeping you relaxed.</p>
+            </div>
+
+            <div class="message user">
+                is this muscle in the lower stomach?
+            </div>
+
+            <div class="message ai">
+                <p>No, the muscle is not in your lower stomach. This is a very important distinction to make so you don't accidentally make your thirst or fast climax worse.</p>
+                <p>If you squeeze your lower stomach, you are using your Abdominal (Abs) muscles. Squeezing your stomach actually puts more pressure on your bladder and prostate, which can push the "white water" (pre-cum) out faster and make you feel like you need to cum immediately.</p>
+                
+                <h3>Where it actually is:</h3>
+                <p>The muscle is much lower than your stomach. It is at the very bottom of your torso, between your legs.</p>
+                <ul>
+                    <li><strong>The Stomach:</strong> Above your pubic bone (where your belly is).</li>
+                    <li><strong>The Pelvic Floor (The Muscle):</strong> Below your pubic bone, deep inside the area between your testicles and your anus.</li>
+                </ul>
+
+                <h3>The "Hand Test" to be sure:</h3>
+                <p>When you are lying down like in the guide:</p>
+                <ul>
+                    <li>Place your hand flat on your lower stomach (just below your belly button).</li>
+                    <li>Try to do the "pinch" or "lift."</li>
+                    <li><strong>If your hand moves up or your stomach gets hard:</strong> You are using the stomach muscles. Stop and relax.</li>
+                    <li><strong>If your stomach stays soft and quiet, but you feel a "pull" deep between your legs:</strong> You have found the right muscle.</li>
+                </ul>
+
+                <p>Why this helps your thirst: When you squeeze your stomach, you tend to hold your breath. This spikes your adrenaline and causes that "dry tongue and neck" feeling. By keeping your stomach soft, you can keep breathing through your nose, keeping your mouth moist.</p>
+                <p>Try this right now: Take a deep breath into your belly so your stomach expands. While your stomach is still relaxed, try to "lift" that muscle between your legs. Can you feel the "lift" happening while your stomach stays completely soft?</p>
+            </div>
+
+            <div class="message user">
+                <img src="triangle.png" alt="Triangle shape diagram">
+                <p>between the legs, i have triangle shape, where i should touch it, edit the picture or give me prompt to make new picture</p>
+            </div>
+
+            <div class="message ai">
+                <p>That is a very clever way to describe the area! You have perfectly visualized the "diamond" or "triangle" shape of the pelvic floor. It stretches from your tailbone to your pubic bone and sit-bones.</p>
+                <p>Here is how to use this visual guide:</p>
+                <ul>
+                    <li><strong>The Shape:</strong> Imagine that yellow triangle is inside your body, flat between your legs.</li>
+                    <li><strong>The "Squeeze Point":</strong> The center of the triangle is your "pinch point" (to stop the pre-cum and the 1-minute climax).</li>
+                    <li><strong>The Action:</strong> When you do the Kegel "lift," you aren't pushing on the triangle with your hand. You are trying to use your internal muscles to make the entire triangle lift upward toward your chest.</li>
+                </ul>
+                <p>No Hand Needed: You can feel this triangle work just by sitting and "lifting" without touching it with your hand at all. This "invisible lift" is what stops your body from panicking and causing that deep tongue and neck thirst.</p>
+                <p><strong>Your Plan:</strong> Practice "lifting" this triangle only three times this week while laying down. If you do this gently, you should start to feel more control.</p>
+            </div>
+
+            <div class="message user">
+                <img src="skeleton.jpg" alt="Anatomical skeleton view">
+            </div>
+
+            <div class="message ai">
+                <p>That image is anatomically precise and excellent for visualization, but it looks complicated because it shows the bones and deep muscle layers.</p>
+                <p>You are asking for a realistic, on-the-skin, photographic style image that is easy to understand, showing exactly where to touch in that 'reverse triangle' zone. The key is to generate an image from a very specific perspective that is clear and realistic.</p>
+                <ol>
+                    <li><strong>The Perspective:</strong> Looking down at your own lower body.</li>
+                    <li><strong>The Groin (The Reverse Triangle):</strong> Focused on the area defined by the top of the penis/scrotum and the sit-bones.</li>
+                    <li><strong>The Central Touch Point:</strong> The perineum, subtly highlighted as a 'hot spot' or target.</li>
+                    <li><strong>The Hand:</strong> Hand reaching down with the index finger clearly pointing to the exact center of that reverse triangle.</li>
+                </ol>
+            </div>
+
+            <div class="message user">
+                <img src="target.jpg" alt="Target location diagram">
+                <p>so it is between the bladder and penis</p>
+            </div>
+
+            <div class="message ai">
+                <p>That is a great observation. You are looking at the "Target" circle in that image, which is exactly where the control happens.</p>
+                <p>However, to be very precise: the muscle is <strong>below</strong> the bladder and <strong>behind</strong> the base of the penis.</p>
+                <ul>
+                    <li><strong>The Bladder:</strong> Holds the pee (above the target).</li>
+                    <li><strong>The Penis:</strong> Where the fluid comes out (in front of the target).</li>
+                    <li><strong>The "Pinch Point" (Target):</strong> This is the Valve. When you do your "internal lift," you are closing this specific valve.</li>
+                </ul>
+                <p><strong>Stopping the Leak:</strong> When you have a sexual thought and feel that "white water" (pre-cum) starting, it is moving from the area around that target circle. Pinching/lifting that target area immediately closes the valve.</p>
+                <p><strong>Stopping the Thirst:</strong> When you are nervous or rushing, all these organs get squeezed by your stomach muscles. This sends a "stress signal" to your brain, shutting off saliva. Relaxing this area preserves your hydration.</p>
+            </div>
+
+            <div class="message user">
+                <img src="bottom.jpg" alt="Bottom view diagram">
+                <p>where this part is located, i don't know</p>
+            </div>
+
+            <div class="message ai">
+                <p>This image is looking at the bottom of the body—exactly the "triangle" area between your legs. Imagine you are lying on your back holding your knees up (or squatting). This is the view from underneath.</p>
+                <ul>
+                    <li><strong>Top of image:</strong> The front (base of the penis/testicles).</li>
+                    <li><strong>Bottom of image:</strong> The back (anus/tailbone).</li>
+                    <li><strong>The Center (Perineal Body):</strong> The small, star-shaped center where all muscles meet. This is the exact spot you should touch. It is the "bridge" of skin between your testicles and your anus.</li>
+                </ul>
+                <p><strong>How to Find it:</strong> Reach down, find the soft area between testicles and anus. Place your finger firmly in the middle. Now, try to "stop the pee"—you will feel that spot pull upward under your finger.</p>
+            </div>
+
+            <div class="message user">
+                yes
+            </div>
+
+            <div class="message ai">
+                <p>During your once-a-week training session, using your finger to press on this "bridge" (the perineum) is like having a physical "brake pedal" for your body.</p>
+                <ol>
+                    <li><strong>The "Pre-Leak" Check:</strong> Keep your finger resting gently on that spot. If you feel it pulse or get tight, pre-cum is about to leak.</li>
+                    <li><strong>The "Brake Pedal" Press:</strong> Press your finger firmly upward into that spot and do your internal lift (Kegel) simultaneously. This "double squeeze" completely seals the valve.</li>
+                    <li><strong>The "Thirst" Reset:</strong> While pressing, take three slow breaths through your nose. This tells your nervous system you are in control, and saliva will start flowing again.</li>
+                </ol>
+            </div>
+
+            <div class="message user">
+                yes
+            </div>
+
+            <div class="message ai">
+                <p>A Mental Timer is the best way to train your brain to stay in Phase 1 (The Cool Down) and prevent your body from rushing to finish.</p>
+                <h3>5-Minute Training Routine (Once a Week)</h3>
+                <ul>
+                    <li><strong>Minute 0-2 (Thought Flow):</strong> Let thoughts happen, finger on the touch point. If it pulses, do a 2-second lift.</li>
+                    <li><strong>Minute 2-3 (Brake Pedal Reset):</strong> Press finger firmly, hold steady internal lift. Take 5 slow nose breaths. Focus on saliva in your mouth.</li>
+                    <li><strong>Minute 3-5 (The Switch):</strong> Go back to thoughts, but every 30s perform a 5-second internal lift.</li>
+                </ul>
+                <p><strong>Reminder:</strong> If your tongue feels sticky or neck feels tight, STOP immediately, relax your shoulders, and take a sip of water or milk.</p>
+            </div>
+
+            <div class="message user">
+                yes
+            </div>
+
+            <div class="message ai">
+                <p>If you reach a point where your thoughts feel too intense (the "Point of No Return"), you need to use the <strong>Emergency Brake</strong>.</p>
+                <h3>1. The Physical Stop</h3>
+                <ul>
+                    <li><strong>Squeeze-and-Hold:</strong> Perform one strong internal lift (Kegel) for at least 10 seconds.</li>
+                    <li><strong>Pressure:</strong> Press your finger firmly into the Touch Point (Perineal Body).</li>
+                </ul>
+                <h3>2. The Mental Cooling</h3>
+                <ul>
+                    <li><strong>Open Your Eyes:</strong> Look at something boring in the room.</li>
+                    <li><strong>The Math Trick:</strong> Count backward from 100 by 7s (100, 93, 86...).</li>
+                </ul>
+                <h3>3. The Thirst Reset</h3>
+                <ul>
+                    <li><strong>Tongue Position:</strong> Press tongue against the roof of your mouth to stimulate saliva.</li>
+                    <li><strong>Deep Nose Breath:</strong> One massive breath in, hold 3s, blow out like through a straw.</li>
+                </ul>
+                <p><strong>If you finish by accident:</strong> Don't be upset. Note if you lasted longer than before. Hydrate immediately with Kala Namak water and rest for 7 days before trying again.</p>
+            </div>
+            
+            <div class="message user">
+                which exercise should i do for more improvement?
+            </div>
+
+            <div class="message ai">
+                <p>To see real improvement in your control and to stop the "thirst" and the "white water" leak, you need to move beyond just squeezing. You need to train the coordination between your brain, your breath, and that internal muscle.</p>
+                
+                <h3>1. The "Elevator" (For Control)</h3>
+                <p>Instead of just "On" or "Off," this teaches you how to control the intensity of the pinch.</p>
+                <ul>
+                    <li><strong>Level 1:</strong> Squeeze just a tiny bit (10% power). Hold for 2s.</li>
+                    <li><strong>Level 2:</strong> Squeeze halfway (50% power). Hold for 2s.</li>
+                    <li><strong>Level 3:</strong> Squeeze as hard as you can (100% power). Hold for 2s.</li>
+                    <li><strong>The Descent:</strong> Slowly release back through Level 2 and 1 before fully relaxing.</li>
+                </ul>
+
+                <h3>2. The "Reverse Kegel" (To Stop the Thirst)</h3>
+                <p>Most people only learn how to squeeze, but they forget how to fully relax. If the muscle stays tight, your neck and mouth will stay dry.</p>
+                <ul>
+                    <li><strong>The Action:</strong> As you breathe in, try to "push" that internal triangle (the perineum) downward and outward (like starting to pee fast).</li>
+                    <li><strong>The Goal:</strong> Feel the muscle stretch and get "long." This "opens" the blood flow and resets your saliva glands.</li>
+                </ul>
+
+                <h3>3. The "Blink" (For Speed)</h3>
+                <p>This trains the muscle to react instantly. Do 10 very fast, short squeezes in a row (1 second each).</p>
+                <p>Why it helps: This builds "fast-twitch" fibers, making your "Emergency Brake" much faster.</p>
+
+                <h3>Your Weekly Training Plan</h3>
+                <table style="width:100%; border-collapse: collapse; margin-top: 10px;">
+                    <tr style="background: #f1f5f9;">
+                        <th style="padding: 8px; border: 1px solid #e2e8f0; text-align: left;">Exercise</th>
+                        <th style="padding: 8px; border: 1px solid #e2e8f0; text-align: left;">Frequency</th>
+                        <th style="padding: 8px; border: 1px solid #e2e8f0; text-align: left;">Reps</th>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">The Elevator</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">3 days a week</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">5 "trips"</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Reverse Kegel</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Every morning</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">10 deep breaths</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">The Blink</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">3 days a week</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">3 sets of 10</td>
+                    </tr>
+                </table>
+
+                <p><strong>The Golden Rule:</strong> Never hold your breath. If your jaw is tight or your tongue is dry, relax your face and keep your stomach soft.</p>
+                <p>Would you like me to tell you which of these three you should use during your 5-minute training session next week?</p>
+            </div>
+
+            <div class="message ai">
+                <h3>My Top 3 Recommendations for Your Training:</h3>
+                <ul>
+                    <li><strong>1. Stick to the "Once-a-Week" Rule:</strong> High-quality practice is better than frequent practice. Give your nerves and muscles a full 7 days to recover and "learn" the new control.</li>
+                    <li><strong>2. Prioritize "Pre-Hydration":</strong> Don't wait until you're thirsty. Drink one glass of water with a pinch of <strong>Kala Namak</strong> (Black Salt) 30 minutes <em>before</em> you start. This "pre-fills" your cells.</li>
+                    <li><strong>3. The "Soft Face" Principle:</strong> If you notice your jaw is tight or your tongue is dry, you are trying too hard. Relax your face, keep your stomach soft, and only move the muscle between your legs. A relaxed body is a body with control.</li>
+                </ul>
+                <p>Good luck with your first 5-minute session next week! Come back and let me know how it went.</p>
+            </div>
+
+            <div class="message user">
+
+            <div class="message ai">
+                <p>This is a very common physical reaction when the body's "Battery" (your nervous system and nutrients) is pushed too hard. It is a sign of Physical Exhaustion and Dehydration, and it happens because your body is focusing all its energy on recovery rather than your skin.</p>
+                
+                <h3>Why your face color becomes dark:</h3>
+                <ul>
+                    <li><strong>Blood Flow (Oxygen):</strong> When you cum frequently (2+ times a week), your heart and nervous system work overtime to produce more fluid. This pulls blood away from the surface of your skin to your internal organs. Less oxygen at the skin surface makes the face look dull or "dark."</li>
+                    <li><strong>Adrenaline Burnout:</strong> Each climax releases a massive burst of adrenaline. If you do this too often, your adrenal glands get tired. This can cause a "shadowy" look, especially under the eyes and around the mouth.</li>
+                    <li><strong>Mineral Loss:</strong> Semen contains high amounts of Zinc and Magnesium. These minerals are what keep your skin bright and healthy. Losing them twice a week faster than you can replace them causes the skin to lose its "glow."</li>
+                </ul>
+
+                <h3>How to Fix the "Dark Face" Symptom:</h3>
+                <ul>
+                    <li><strong>The "Once-a-Week" Recovery Rule:</strong> Stick strictly to training only once a week. This gives your body 7 full days to replenish the Zinc and Magnesium you lost.</li>
+                    <li><strong>The "Internal Cooling" Drink:</strong> Mix a glass of water with a pinch of Kala Namak (Himalayan Black Salt) and a squeeze of Lemon.</li>
+                    <li><strong>The "Reverse Kegel":</strong> Every morning, do 10 deep belly breaths with a Reverse Kegel. This forces blood flow back up to your head and face.</li>
+                </ul>
+            </div>
+
+            <div class="message user">
+                there is one more symptom, i go to toilet more for doing big shit
+            </div>
+
+            <div class="message ai">
+                <p>This is actually a very common "feedback" symptom. When you are frequently doing the internal squeeze (the Kegel) or having frequent climaxes, your body's "wires" get a bit crossed.</p>
+                
+                <h3>Why you are going to the toilet more often:</h3>
+                <ul>
+                    <li><strong>Muscle Over-Stimulation:</strong> The "triangle" of muscles is connected to the area around the anus. Squeezing your pelvic floor also stimulates the nerves that control your intestines.</li>
+                    <li><strong>Nervous Energy (Adrenaline):</strong> Adrenaline speeds up your digestion. This is why people often need to go to the toilet when they are nervous.</li>
+                    <li><strong>Tension and Pressure:</strong> Squeezing your stomach instead of just the internal "pinch point" creates downward pressure on your colon.</li>
+                </ul>
+
+                <h3>How to Fix this Symptom:</h3>
+                <ul>
+                    <li><strong>The "Soft Stomach" Rule:</strong> Every time you practice your "lift," check your belly with your hand. If it is hard, relax it.</li>
+                    <li><strong>The "Reverse Kegel":</strong> After you finish your training session, do 2 minutes of Reverse Kegels (the downward "push" while breathing).</li>
+                    <li><strong>Wait for the "Training Day":</strong> By only training once a week, you give your digestive system 6 days of peace.</li>
+                </ul>
+            </div>
+
+            <div class="message user">
+                yes in nankana
+            </div>
+
+            <div class="message ai">
+                <p>Since you are in Nankana Sahib, you have access to some of the best natural foods for recovery.</p>
+                
+                <h3>Recovery Menu (Nankana Specials)</h3>
+                <ul>
+                    <li><strong>For Skin Glow:</strong> Amla (Indian Gooseberry), Soaked Almonds (Badam), and Carrot Juice.</li>
+                    <li><strong>For Digestion:</strong> Yogurt (Dahi) with Isabgol (Psyllium husk) and Bananas.</li>
+                    <li><strong>For Hydration:</strong> Kala Namak & Nimbu Paani.</li>
+                </ul>
+
+                <h3>Daily Routine for Improvement:</h3>
+                <table style="width:100%; border-collapse: collapse; margin-top: 10px;">
+                    <tr style="background: #f1f5f9;">
+                        <th style="padding: 8px; border: 1px solid #e2e8f0; text-align: left;">Time</th>
+                        <th style="padding: 8px; border: 1px solid #e2e8f0; text-align: left;">Action</th>
+                        <th style="padding: 8px; border: 1px solid #e2e8f0; text-align: left;">Benefit</th>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Morning</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">5 Soaked Almonds + 1 Amla</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Brightens face color.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Afternoon</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Dahi with Isabgol</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Calms digestion.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Evening</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Kala Namak Water + Lemon</td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0;">Stops thirsty neck.</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="message user">
+                i am becoming fat now these days?
+            </div>
+
+            <div class="message ai">
+                <p>It’s very common to feel like you are becoming "fat" when your body is out of balance. It might be "False Fat" or Bloating.</p>
+                <ul>
+                    <li><strong>Water Retention:</strong> Your tissues hold onto fluid because they aren't absorbing it correctly.</li>
+                    <li><strong>High Cortisol (Stress):</strong> This hormone tells your body to store weight in the lower stomach area.</li>
+                    <li><strong>Sluggish Digestion:</strong> Gas and inflammation push your stomach outward.</li>
+                </ul>
+            </div>
+
+            <div class="message user">
+                i am fat in my stomach, putt, butt and dry face
+            </div>
+
+            <div class="message ai">
+                <p>High Cortisol specifically causes the "Weight Shift" you are describing: it pulls moisture away from your face and stores energy as fat in the stomach, hips (putt), and butt.</p>
+                
+                <h3>3-Step "Reset" Plan for Nankana</h3>
+                <ol>
+                    <li><strong>The "Walking Pump":</strong> 20-minute brisk walk. Pump blood out of your "butt and putt" area and back up to your face.</li>
+                    <li><strong>The "Face & Throat" Oil:</strong> Before bed, massage two drops of Almond Oil (Roghan Badam) into your face and neck.</li>
+                    <li><strong>The "Stomach-Flattening" Drink:</strong> Warm water + Kala Namak + a pinch of Cumin (Zeera).</li>
+                </ol>
+            </div>
+
+            <div class="message user">
+                should i run daily in the morning. or sleep more. i sleep during 8 to 10 pm and wake up in 6 to 8 am
+            </div>
+
+            <div class="message ai">
+                <p>At this point, a 20-minute morning run or brisk walk is much better for you than more sleep.</p>
+                <ul>
+                    <li><strong>The "Stomach Vacuum":</strong> While walking, pull your belly button in toward your spine as hard as you can. Hold for 10 seconds.</li>
+                </ul>
+                <p><strong>Your New Daily Schedule:</strong></p>
+                <ul>
+                    <li>8:00 PM - 6:00 AM: Deep Sleep.</li>
+                    <li>6:15 AM: Kala Namak Water.</li>
+                    <li>6:30 AM: 20-Minute Run/Fast Walk.</li>
+                    <li>7:00 AM: Cold Shower.</li>
+                </ul>
+            </div>
+
+            <div class="message user">
+                ys
+            </div>
+
+            <div class="message ai">
+                <h3>The "Nankana Recovery" Breakfast</h3>
+                <ul>
+                    <li><strong>Protein Base:</strong> 2 Boiled Eggs or a bowl of Dahi.</li>
+                    <li><strong>Fiber Kick:</strong> 1 Apple or 1 Banana, and Oatmeal (Dalia).</li>
+                    <li><strong>Anti-Thirst Tea:</strong> Green Tea or Fennel (Saunf) Water.</li>
+                </ul>
+            </div>
+
+            <div class="message user">
+                yes
+            </div>
+
+            <div class="message ai">
+                <p>This specific stretch is called the "Lateral Lunging Reach." It targets the "Putt" (inner/outer thighs) and the "Butt."</p>
+                
+                <h3>1. The Leg Position</h3>
+                <p>Stand with your feet very wide apart. Keep your left leg straight, bend your right knee and shift your weight to the right.</p>
+                <img src="leg_position.png" alt="Leg Position Stretch">
+                
+                <h3>2. The Upper Body "Reach"</h3>
+                <p>As you lean to the right, reach your left arm up and over your head. Look up at your hand to stretch the neck.</p>
+                <img src="upper_body.png" alt="Upper Body Reach">
+                
+                <h3>3. The "Stomach Vacuum"</h3>
+                <p>Exhale all air, pull your belly button in deep toward your spine. Hold for 5 seconds.</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <img src="stomach_vacuum1.png" alt="Stomach Vacuum Step 1" style="flex: 1; min-width: 200px;">
+                    <img src="stomach_vacuum2.png" alt="Stomach Vacuum Step 2" style="flex: 1; min-width: 200px;">
+                </div>
+
+                <p><strong>Weekly Training Goal:</strong> 20-Min Run, 2-Min Stretch, Healthy Breakfast, and Sunday "Pinch Point" practice.</p>
+            </div>
+        </main>
+
+        <footer class="chat-input-area" style="display: none;">
+            <input type="text" placeholder="Type a message...">
+            <button class="send-btn">Send</button>
+        </footer>
+    </div>
+</body>
+</html>
